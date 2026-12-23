@@ -34,3 +34,17 @@ dept name - name
 
 orm --- object relation mapping
 sqlalchemy
+postgresql://postgres:password@localhost:5432/mydb
+
+DDL--Definition(define structure of database ) -- create,alter,drop,truncate
+DML--Manipulation(change the data ) -- insert,update,delete
+DQL--query--select (read)
+DCL--control (permission) grant,revoke
+TCL--trsansaction(commit,savepoint,rollback)
+
+psycopg2-binary
+sqlalchemy
+python-dotenv
+pip freeze check the libraries
+pip freeze > requirements.txt
+pip install -r requirements.txt
