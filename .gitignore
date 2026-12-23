@@ -1,4 +1,11 @@
-env
+env/
+.venv/
+venv/
 .env
+__pycache__/
 *.pyc
-*.json
+*.pyo
+*.db
+*.sqlite3
+uploads/
+.pytest_cache/
