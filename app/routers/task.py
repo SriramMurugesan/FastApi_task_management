@@ -32,14 +32,45 @@ def get_tasks(db:Session=Depends(get_db)): # select * from table
     tasks = db.query(Task).all()
     return tasks 
 
-@router.get("/{task_id}")
-def get_task_by_id(task_id:int):
-    return {"message":task_id}
+@router.get("/{task_id}",
+            response_model=TaskResponse)
+def get_task_by_id(task_id:int,db:Session=Depends(get_db)):
+    task = db.query(Task).filter(Task.id==task_id).first()
+    if task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task Not Found"
+        )
+    return task
 
-@router.put("/")
-def update_tasks():
-    return {"message":"task updated"}
+@router.put("/{task_id}",response_model=TaskResponse)
+def update_tasks(task_id:int,
+                 taskdata:TaskUpdate,
+                 db:Session=Depends(get_db)):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if task is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Task Not Found"
+            )
+    update_task = taskdata.model_dump(exclude_unset=True)
+    for field,value in update_task.items():
+        if field in {"title", "priority", "completed"} and value is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"{field} cannot be null"
+            )
+        setattr(task, field, value)
+        db.commit()
+        db.refresh(task)
+    return task
 
-@router.delete("/")
-def delete_tasks():
-    return {"message":"task deleted"}
+@router.delete("/{task_id}",
+               status_code=status.HTTP_204_NO_CONTENT
+               )
+def delete_tasks(task_id:int,db:Session=Depends(get_db)):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    db.delete(task)
+    return {
+        "message":"task deleted"
+            }
