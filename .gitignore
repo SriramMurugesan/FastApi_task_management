@@ -2,3 +2,5 @@ env
 .env
 *.pyc
 *.json
+alembic.ini
+alembic

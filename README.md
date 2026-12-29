@@ -48,3 +48,15 @@ python-dotenv
 pip freeze check the libraries
 pip freeze > requirements.txt
 pip install -r requirements.txt
+
+select * from tasks
+select * from tasks where id = ?;
+
+
+
+fastapi- modern framework to develop apis,swagger ui 
+crud - create read update and delete  get post put delete
+models.py == create table using base== this is table 
+schema == helps to validate the data --> field 
+routers -
+db --orm == object relational mapping python to sql query

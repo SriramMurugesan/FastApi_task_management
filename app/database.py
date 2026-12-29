@@ -8,7 +8,7 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(  # make session with the database
+SessionLocal = sessionmaker(  # make session with the database// session factory 
     bind=engine,
     autocommit=False,
     autoflush=False
@@ -17,7 +17,7 @@ class Base(DeclarativeBase):
     pass
 
 def get_db():
-    db = SessionLocal()
+    db = SessionLocal() # session factory
 
     try:
         yield db

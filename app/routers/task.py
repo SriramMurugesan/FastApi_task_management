@@ -1,13 +1,11 @@
-from fastapi import APIRouter,Depends,HTTPException,Response,status
-
+from fastapi import APIRouter,Depends,HTTPException,Response,status,Query
 from app.schemas.task import TaskCreate,TaskUpdate,TaskResponse
 from app.models.task import Task
 from app.database import get_db
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 router = APIRouter(prefix="/tasks",tags=["tasks"])
-
-
 
 @router.post("/",
              response_model=TaskResponse,
@@ -20,9 +18,13 @@ def create_tasks(task:TaskCreate,db:Session=Depends(get_db)): # dependency injec
         priority = task.priority,
         completed = task.completed
     )
-    db.add(new_task)
-    db.commit()
-    db.refresh(new_task)
+    try:
+        db.add(new_task)
+        db.commit()
+        db.refresh(new_task)
+    except SQLAlchemyError:
+        db.rollback()
+         
     return new_task
 
 @router.get("/",
@@ -43,11 +45,11 @@ def get_task_by_id(task_id:int,db:Session=Depends(get_db)):
         )
     return task
 
-@router.put("/{task_id}",response_model=TaskResponse)
+@router.put("/{task_id}",response_model=TaskResponse) #path parameter 
 def update_tasks(task_id:int,
                  taskdata:TaskUpdate,
                  db:Session=Depends(get_db)):
-    task = db.query(Task).filter(Task.id == task_id).first()
+    task = db.query(Task).filter(Task.id == task_id).first() # title:javascript,descript,priortity,compl
     if task is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -61,8 +63,11 @@ def update_tasks(task_id:int,
                 detail=f"{field} cannot be null"
             )
         setattr(task, field, value)
-        db.commit()
-        db.refresh(task)
+        try:
+            db.commit()
+            db.refresh(task)
+        except SQLAlchemyError:
+             db.rollback()
     return task
 
 @router.delete("/{task_id}",
@@ -70,7 +75,18 @@ def update_tasks(task_id:int,
                )
 def delete_tasks(task_id:int,db:Session=Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first()
-    db.delete(task)
+    if task is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Task Not Found"
+            )
+    try:
+        db.delete(task)
+        db.commit()
+        db.refresh(task)
+    except SQLAlchemyError:
+        db.rollback()
+
     return {
         "message":"task deleted"
             }
