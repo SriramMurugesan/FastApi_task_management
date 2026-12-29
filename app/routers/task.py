@@ -32,7 +32,7 @@ def create_tasks(task:TaskCreate,db:Session=Depends(get_db)): # dependency injec
             )
 def get_tasks(db:Session=Depends(get_db)): # select * from table
     tasks = db.query(Task).all()
-    return tasks 
+    return tasks # with user_id
 
 @router.get("/{task_id}",
             response_model=TaskResponse)

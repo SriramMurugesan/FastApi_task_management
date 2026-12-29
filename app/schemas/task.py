@@ -20,4 +20,5 @@ class TaskResponse(BaseModel):
     description:str | None
     priority:int
     completed:bool
+    
     model_config = ConfigDict(from_attributes=True)
